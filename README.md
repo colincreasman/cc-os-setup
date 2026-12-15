@@ -111,8 +111,14 @@ Typing or pasting replaces the shell selection.
 `setkeybindings classic` restores plain fzf-history behavior live, no reload needed.
 
 tmux mouse reporting is disabled so Terminal.app can make native text selections
-and enable its **Copy** command. Mouse-driven tmux pane controls are disabled;
-keyboard copy mode is still available with the prefix followed by `[`.
+when the application does not handle the mouse itself. Mouse-driven tmux pane
+controls are disabled; keyboard copy mode is still available with the prefix
+followed by `[`.
+
+Applications such as Copilot still handle their own selections, so Terminal's
+**Copy** menu may remain disabled. Their OSC 52 clipboard requests are accepted
+by tmux and copied through macOS `pbcopy`, so `Cmd+V` pastes the selected text
+instead of stale clipboard contents.
 
 From the Terminal profile:
 
