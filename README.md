@@ -59,7 +59,7 @@ can't block your first shell on an interactive prompt.
 
 | Path | What it is |
 | --- | --- |
-| `home/` | Dotfiles symlinked into `$HOME` (`.zshrc`, `.zshenv`, `.zprofile`, `.p10k.zsh`, `.vimrc`, `.bashrc`) |
+| `home/` | Dotfiles symlinked into `$HOME` (`.zshrc`, `.zshenv`, `.zprofile`, `.p10k.zsh`, `.vimrc`, `.bashrc`, `.tmux.conf`) |
 | `zsh/aliases.zsh` | All aliases — git, eza/ls, navigation |
 | `zsh/functions.zsh` | Functions and ZLE widgets — ghost-text history, `pyinit`, `fzfinit`, `setkeybindings` |
 | `zsh/local.zsh` | **Not tracked.** Machine-specific config, sourced last |
@@ -109,6 +109,10 @@ Terminal's native mouse selection, not the highlighted region managed by zsh.
 Typing or pasting replaces the shell selection.
 
 `setkeybindings classic` restores plain fzf-history behavior live, no reload needed.
+
+tmux mouse reporting is disabled so Terminal.app can make native text selections
+and enable its **Copy** command. Mouse-driven tmux pane controls are disabled;
+keyboard copy mode is still available with the prefix followed by `[`.
 
 From the Terminal profile:
 
