@@ -35,7 +35,8 @@ the symlink, so no paths need editing.
 7. Best-effort extras: a baseline pyenv Python, rustup, the ipython `custom`
    profile used by the `ipy` alias.
 8. VS Code: installs the [rust-analyzer lazy start](vscode/rust-analyzer-lazy-start/)
-   extension (skipped when `code` isn't on PATH).
+   extension and merges `vscode/user-settings.jsonc` into the user settings (see
+   [VS Code](#vs-code)).
 9. **Verifies every runtime dependency** and prints a pass/fail list, so you find
    out immediately instead of via a broken prompt.
 
@@ -68,6 +69,9 @@ can't block your first shell on an interactive prompt.
 | `terminal/` | Exported Terminal.app profile |
 | `mac/` | Exported Shortcuts — double-click a `.shortcut` to import it |
 | `mac/karabiner/` | Karabiner-Elements config; `~/.config/karabiner` is a symlink to it |
+| `vscode/user-settings.jsonc` | VS Code user settings that keep big repos responsive; merged in by `install.sh` |
+| `vscode/settings-overlay.py` | Layers VS Code settings files (`merge`/`diff`) |
+| `vscode/*.local.jsonc` | **Not tracked.** Machine-specific settings overlays |
 | `vscode/rust-analyzer-lazy-start/` | VS Code extension that starts rust-analyzer only when a Rust file is open (see its README); installed by `install.sh` |
 | `plugins/` | **Not tracked.** Cloned by `install.sh` |
 | `Brewfile` | Curated package list |
@@ -79,6 +83,33 @@ Anything that shouldn't be public — work paths, corporate proxies, private SDK
 locations — goes in `zsh/local.zsh`, which is gitignored and sourced at the end
 of `.zshrc`. `zsh/local.zsh.example` shows the pattern; `install.sh` seeds a copy
 if you don't already have one. Edit it with `l,`.
+
+## VS Code
+
+`install.sh` merges [`vscode/user-settings.jsonc`](vscode/user-settings.jsonc) into
+VS Code's user settings: those keys win and everything else you have set is kept.
+They stop language servers from indexing whole workspaces, keep build output
+(`target/`, `bazel-*`, `node_modules`, caches) out of the file watcher and search,
+and start rust-analyzer only when a Rust file is open, through the
+[rust-analyzer lazy start](vscode/rust-analyzer-lazy-start/) extension.
+
+Some checkouts re-create `.vscode/settings.json` from a shared file on every sync
+(e.g. a `repo` manifest `<linkfile>`), which wipes local edits. Keep yours in a
+gitignored `vscode/<name>.local.jsonc` and rebuild the real file after each sync:
+
+```sh
+vscode/settings-overlay.py merge <shared settings.json> vscode/<name>.local.jsonc -o <checkout>/.vscode/settings.json
+```
+
+Overlay keys replace the shared ones, objects such as `search.exclude` merge key
+by key, and `null` deletes a key. To start an overlay from edits you already made
+to the shared file, diff it against the committed version:
+
+```sh
+git -C <repo> show HEAD:<path>/settings.json | vscode/settings-overlay.py diff - <path>/settings.json -o vscode/<name>.local.jsonc
+```
+
+Put the `merge` line in a function in `zsh/local.zsh` and call it after your sync command.
 
 ## Keeping the repo in sync
 
@@ -119,9 +150,9 @@ controls are disabled; keyboard copy mode is still available with the prefix
 followed by `[`.
 
 Applications such as Copilot still handle their own selections, so Terminal's
-**Copy** menu may remain disabled. Their OSC 52 clipboard requests are accepted
-by tmux and copied through macOS `pbcopy`, so `Cmd+V` pastes the selected text
-instead of stale clipboard contents.
+**Copy** menu may remain disabled. Both OSC 52 clipboard requests and
+`tmux load-buffer` copies (used by Copilot) are copied through macOS `pbcopy`,
+so `Cmd+V` pastes the selected text instead of stale clipboard contents.
 
 From the Terminal profile:
 
