@@ -1,0 +1,48 @@
+// Merged into VS Code's user settings by install.sh (these keys win; anything
+// else already there is kept). Keeps big repos responsive: language servers
+// only do work for files you have open, and build output stays out of the
+// file watcher and search.
+{
+    // Following symlinks lets search wander into build caches (bazel-*, etc.).
+    "search.followSymlinks": false,
+    "search.exclude": {
+        "**/target/**": true,
+        "**/bazel-*/**": true,
+        "**/node_modules/**": true
+    },
+    // Builds that write thousands of files here flood macOS FSEvents, which
+    // makes VS Code re-scan the whole folder.
+    "files.watcherExclude": {
+        "**/.git/objects/**": true,
+        "**/target/**": true,
+        "**/bazel-*/**": true,
+        "**/node_modules/**": true,
+        "**/.venv/**": true,
+        "**/venv/**": true,
+        "**/__pycache__/**": true,
+        "**/.pytest_cache/**": true,
+        "**/.mypy_cache/**": true,
+        "**/.ruff_cache/**": true,
+        "**/.cache/**": true
+    },
+
+    // rust-analyzer starts only when a .rs file is opened, via the
+    // rust-analyzer lazy start extension in this folder.
+    "rust-analyzer.initializeStopped": true,
+    "rustAnalyzerLazyStart.idleStopMinutes": 10,
+    // Build scripts and flycheck use target/rust-analyzer, so they don't
+    // fight `cargo build` for the target directory lock.
+    "rust-analyzer.cargo.targetDir": true,
+
+    // Pylance: hover, goto and completion in open files, without indexing or
+    // type-checking the whole workspace in the background.
+    "python.analysis.indexing": false,
+    "python.analysis.diagnosticMode": "openFilesOnly",
+    "python.analysis.typeCheckingMode": "off",
+    "python.analysis.autoImportCompletions": false,
+
+    // YAML (incl. GitHub Actions) schemas from SchemaStore; the server starts
+    // only when a .yml is opened.
+    "yaml.schemaStore.enable": true,
+    "redhat.telemetry.enabled": false
+}

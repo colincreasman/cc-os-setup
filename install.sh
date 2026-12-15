@@ -246,7 +246,18 @@ if [[ $DO_VSCODE == 1 ]] && command -v code >/dev/null 2>&1; then
     warn "npx not found; skipping the rust-analyzer lazy start extension."
   fi
 elif [[ $DO_VSCODE == 1 ]]; then
-  warn "VS Code's 'code' command isn't on PATH; skipping VS Code setup."
+  warn "VS Code's 'code' command isn't on PATH; skipping its extension."
+fi
+if [[ $DO_VSCODE == 1 ]]; then
+  vscode_user="$HOME/Library/Application Support/Code/User"
+  if [[ -d "$vscode_user" ]]; then
+    python3 "$REPO/vscode/settings-overlay.py" merge "$vscode_user/settings.json" \
+        "$REPO/vscode/user-settings.jsonc" -o "$vscode_user/settings.json" >/dev/null \
+      && ok "VS Code user settings merged from vscode/user-settings.jsonc." \
+      || warn "Couldn't merge VS Code user settings; skip."
+  else
+    warn "VS Code isn't set up yet; skipping its settings."
+  fi
 else
   warn "Skipping VS Code setup (--no-vscode)."
 fi

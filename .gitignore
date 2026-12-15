@@ -2,6 +2,7 @@
 zsh/local.zsh
 windows/local.ps1
 wsl/local.zsh
+vscode/*.local.jsonc
 
 # Plugins cloned by install.sh
 plugins/
