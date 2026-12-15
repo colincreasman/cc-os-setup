@@ -6,6 +6,7 @@
 #   ./install.sh --no-brew    # skip Homebrew/package installation
 #   ./install.sh --no-terminal# skip the Terminal.app profile import
 #   ./install.sh --no-extras  # skip optional pyenv/rustup/ipython setup
+#   ./install.sh --no-vscode  # skip VS Code setup
 #
 # Every step is idempotent. Existing real dotfiles are never deleted -- they are
 # moved to <file>.bak-<timestamp> before being replaced with a symlink.
@@ -17,13 +18,15 @@ TS="$(date +%Y%m%d%H%M%S)"
 DO_BREW=1
 DO_TERMINAL=1
 DO_EXTRAS=1
+DO_VSCODE=1
 
 for arg in "$@"; do
   case "$arg" in
     --no-brew)     DO_BREW=0 ;;
     --no-terminal) DO_TERMINAL=0 ;;
     --no-extras)   DO_EXTRAS=0 ;;
-    -h|--help)     sed -n '2,14p' "$0"; exit 0 ;;
+    --no-vscode)   DO_VSCODE=0 ;;
+    -h|--help)     sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -226,7 +229,30 @@ else
 fi
 
 # ------------------------------------------------------------------
-# 7. Verify everything the config depends on at runtime
+# 7. VS Code (never fatal)
+# ------------------------------------------------------------------
+if [[ $DO_VSCODE == 1 ]] && command -v code >/dev/null 2>&1; then
+  # Packaged on every run so edits to the extension source get installed.
+  if command -v npx >/dev/null 2>&1; then
+    info "Installing the rust-analyzer lazy start extension..."
+    vsix="$(mktemp -d)/rust-analyzer-lazy-start.vsix"
+    ( cd "$REPO/vscode/rust-analyzer-lazy-start" \
+        && npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o "$vsix" >/dev/null ) \
+      && code --install-extension "$vsix" --force >/dev/null \
+      && ok "rust-analyzer lazy start installed." \
+      || warn "Couldn't install the rust-analyzer lazy start extension; skip."
+    rm -rf "$(dirname "$vsix")"
+  else
+    warn "npx not found; skipping the rust-analyzer lazy start extension."
+  fi
+elif [[ $DO_VSCODE == 1 ]]; then
+  warn "VS Code's 'code' command isn't on PATH; skipping VS Code setup."
+else
+  warn "Skipping VS Code setup (--no-vscode)."
+fi
+
+# ------------------------------------------------------------------
+# 8. Verify everything the config depends on at runtime
 # ------------------------------------------------------------------
 info "Verifying setup..."
 FAILED=0

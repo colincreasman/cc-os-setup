@@ -34,11 +34,13 @@ the symlink, so no paths need editing.
 6. Links `~/.config/karabiner` to `mac/karabiner/` (Karabiner-Elements remaps).
 7. Best-effort extras: a baseline pyenv Python, rustup, the ipython `custom`
    profile used by the `ipy` alias.
-8. **Verifies every runtime dependency** and prints a pass/fail list, so you find
+8. VS Code: installs the [rust-analyzer lazy start](vscode/rust-analyzer-lazy-start/)
+   extension (skipped when `code` isn't on PATH).
+9. **Verifies every runtime dependency** and prints a pass/fail list, so you find
    out immediately instead of via a broken prompt.
 
 It is idempotent — re-run it any time to pick up changes or update plugins.
-Flags: `--no-brew`, `--no-terminal`, `--no-extras`.
+Flags: `--no-brew`, `--no-terminal`, `--no-extras`, `--no-vscode`.
 
 ## Why it works out of the box
 
@@ -66,6 +68,7 @@ can't block your first shell on an interactive prompt.
 | `terminal/` | Exported Terminal.app profile |
 | `mac/` | Exported Shortcuts — double-click a `.shortcut` to import it |
 | `mac/karabiner/` | Karabiner-Elements config; `~/.config/karabiner` is a symlink to it |
+| `vscode/rust-analyzer-lazy-start/` | VS Code extension that starts rust-analyzer only when a Rust file is open (see its README); installed by `install.sh` |
 | `plugins/` | **Not tracked.** Cloned by `install.sh` |
 | `Brewfile` | Curated package list |
 | `install.sh` / `capture.sh` | Apply the repo to a Mac / pull live state back into the repo |

@@ -1,0 +1,25 @@
+{
+  "name": "rust-analyzer-lazy-start",
+  "displayName": "rust-analyzer lazy start",
+  "description": "Start rust-analyzer only when a Rust file is opened and stop it after Rust tabs stay closed for a while. Pair with \"rust-analyzer.initializeStopped\": true.",
+  "version": "0.0.1",
+  "publisher": "ccreasma",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/colincreasman/cc-os-setup.git" },
+  "engines": { "vscode": "^1.90.0" },
+  "extensionDependencies": ["rust-lang.rust-analyzer"],
+  "activationEvents": ["onLanguage:rust", "onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "rust-analyzer lazy start",
+      "properties": {
+        "rustAnalyzerLazyStart.idleStopMinutes": {
+          "type": "number",
+          "default": 10,
+          "description": "Stop rust-analyzer after no Rust tabs have been open for this many minutes. 0 disables auto-stop."
+        }
+      }
+    }
+  }
+}
