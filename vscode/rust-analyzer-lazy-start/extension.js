@@ -13,10 +13,15 @@ function lazyEnabled() {
   return vscode.workspace.getConfiguration('rust-analyzer').get('initializeStopped') === true;
 }
 
+// fuckOff mode stops rust-analyzer and owns it until the mode is switched off.
+function fuckOffActive() {
+  return vscode.workspace.getConfiguration('fuckOff').get('active') === true;
+}
+
 async function start() {
   clearTimeout(stopTimer);
   stopTimer = undefined;
-  if (running || !lazyEnabled()) return;
+  if (running || !lazyEnabled() || fuckOffActive()) return;
   running = true;
   try {
     await vscode.commands.executeCommand('rust-analyzer.startServer');
@@ -51,6 +56,16 @@ function activate(context) {
     vscode.workspace.onDidOpenTextDocument((d) => { if (d.languageId === 'rust') start(); }),
     vscode.window.onDidChangeVisibleTextEditors(check),
     vscode.window.tabGroups.onDidChangeTabs(check),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (!e.affectsConfiguration('fuckOff.active')) return;
+      if (fuckOffActive()) {
+        running = false;
+        clearTimeout(stopTimer);
+        stopTimer = undefined;
+      } else {
+        check();
+      }
+    }),
     { dispose: () => clearTimeout(stopTimer) },
   );
   check();
