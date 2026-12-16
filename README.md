@@ -120,6 +120,14 @@ git -C <repo> show HEAD:<path>/settings.json | vscode/settings-overlay.py diff -
 
 Put the `merge` line in a function in `zsh/local.zsh` and call it after your sync command.
 
+Day to day, that means:
+
+- To change one of that checkout's settings **permanently**, edit your
+  `vscode/<name>.local.jsonc`, then re-run the `merge` (or just your next sync).
+- A change made in VS Code's Settings screen on the **Workspace** tab works until the
+  next sync, then it's gone.
+- Settings on the **User** tab live outside the checkout and aren't affected.
+
 ## Keeping the repo in sync
 
 The dotfiles are symlinks, so editing `~/.zshrc` *is* editing the repo — just
