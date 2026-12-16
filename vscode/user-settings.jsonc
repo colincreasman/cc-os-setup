@@ -41,6 +41,10 @@
     "python.analysis.typeCheckingMode": "off",
     "python.analysis.autoImportCompletions": false,
 
+    // Quit without waiting on hot-exit backups ("Discarding backups is taking a
+    // bit longer..."); unsaved files prompt for save instead of being restored.
+    "files.hotExit": "off",
+
     // YAML (incl. GitHub Actions) schemas from SchemaStore; the server starts
     // only when a .yml is opened.
     "yaml.schemaStore.enable": true,
