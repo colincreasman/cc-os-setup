@@ -35,7 +35,8 @@ the symlink, so no paths need editing.
 7. Best-effort extras: a baseline pyenv Python, rustup, the ipython `custom`
    profile used by the `ipy` alias.
 8. VS Code: installs the [rust-analyzer lazy start](vscode/rust-analyzer-lazy-start/)
-   extension and merges `vscode/user-settings.jsonc` into the user settings (see
+   and [fuckOff mode](vscode/fuckoff-mode/) extensions into every profile, links
+   `vscode/keybindings.json`, and merges `vscode/user-settings.jsonc` into the user settings (see
    [VS Code](#vs-code)).
 9. **Verifies every runtime dependency** and prints a pass/fail list, so you find
    out immediately instead of via a broken prompt.
@@ -72,6 +73,8 @@ can't block your first shell on an interactive prompt.
 | `vscode/user-settings.jsonc` | VS Code user settings that keep big repos responsive; merged in by `install.sh` |
 | `vscode/settings-overlay.py` | Layers VS Code settings files (`merge`/`diff`) |
 | `vscode/*.local.jsonc` | **Not tracked.** Machine-specific settings overlays |
+| `vscode/keybindings.json` | VS Code keybindings; symlinked into the default profile and every profile with its own keybindings |
+| `vscode/fuckoff-mode/` | VS Code extension behind the one-key distraction-free toggle (see its README) |
 | `vscode/rust-analyzer-lazy-start/` | VS Code extension that starts rust-analyzer only when a Rust file is open (see its README); installed by `install.sh` |
 | `plugins/` | **Not tracked.** Cloned by `install.sh` |
 | `Brewfile` | Curated package list |
@@ -92,6 +95,12 @@ They stop language servers from indexing whole workspaces, keep build output
 (`target/`, `bazel-*`, `node_modules`, caches) out of the file watcher and search,
 and start rust-analyzer only when a Rust file is open, through the
 [rust-analyzer lazy start](vscode/rust-analyzer-lazy-start/) extension.
+
+`alt+shift+p` toggles [fuckOff mode](vscode/fuckoff-mode/): no squiggles, hovers,
+suggestions, AI ghost text, line numbers or status bar, and rust-analyzer stopped, while
+go to definition/references/rename keep working through ripgrep. The keybindings live
+in [`vscode/keybindings.json`](vscode/keybindings.json), so editing them in VS Code edits
+the repo.
 
 Some checkouts re-create `.vscode/settings.json` from a shared file on every sync
 (e.g. a `repo` manifest `<linkfile>`), which wipes local edits. Keep yours in a

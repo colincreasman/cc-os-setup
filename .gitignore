@@ -42,3 +42,4 @@ CLAUDE.md
 __pycache__/
 **/*secret.py
 **/*poetry.toml
+node_modules/

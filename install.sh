@@ -232,18 +232,41 @@ fi
 # 7. VS Code (never fatal)
 # ------------------------------------------------------------------
 if [[ $DO_VSCODE == 1 ]] && command -v code >/dev/null 2>&1; then
-  # Packaged on every run so edits to the extension source get installed.
+  # Packaged on every run so edits to the extension source get installed. Each
+  # profile keeps its own extension list, so install into every one.
+  vscode_profiles=()
+  while IFS= read -r name; do vscode_profiles+=("$name"); done < <(python3 - <<'PY'
+import json, os
+path = os.path.expanduser("~/Library/Application Support/Code/User/globalStorage/storage.json")
+try:
+    profiles = json.load(open(path)).get("userDataProfiles", [])
+except (OSError, ValueError):
+    profiles = []
+for p in profiles:
+    if not p.get("useDefaultFlags", {}).get("extensions"):
+        print(p["name"])
+PY
+)
   if command -v npx >/dev/null 2>&1; then
-    info "Installing the rust-analyzer lazy start extension..."
-    vsix="$(mktemp -d)/rust-analyzer-lazy-start.vsix"
-    ( cd "$REPO/vscode/rust-analyzer-lazy-start" \
-        && npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o "$vsix" >/dev/null ) \
-      && code --install-extension "$vsix" --force >/dev/null \
-      && ok "rust-analyzer lazy start installed." \
-      || warn "Couldn't install the rust-analyzer lazy start extension; skip."
-    rm -rf "$(dirname "$vsix")"
+    for ext in rust-analyzer-lazy-start fuckoff-mode; do
+      info "Installing the $ext VS Code extension..."
+      vsix="$(mktemp -d)/$ext.vsix"
+      if ( cd "$REPO/vscode/$ext" \
+            && { [[ ! -f package.json ]] || ! grep -q '"dependencies"' package.json || npm install --silent --omit=dev >/dev/null; } \
+            && npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o "$vsix" >/dev/null ) \
+         && code --install-extension "$vsix" --force >/dev/null; then
+        for profile in "${vscode_profiles[@]}"; do
+          code --install-extension "$vsix" --force --profile "$profile" >/dev/null \
+            || warn "Couldn't install $ext into the '$profile' profile."
+        done
+        ok "$ext installed."
+      else
+        warn "Couldn't install the $ext extension; skip."
+      fi
+      rm -rf "$(dirname "$vsix")"
+    done
   else
-    warn "npx not found; skipping the rust-analyzer lazy start extension."
+    warn "npx not found; skipping the VS Code extensions."
   fi
 elif [[ $DO_VSCODE == 1 ]]; then
   warn "VS Code's 'code' command isn't on PATH; skipping its extension."
@@ -255,6 +278,11 @@ if [[ $DO_VSCODE == 1 ]]; then
         "$REPO/vscode/user-settings.jsonc" -o "$vscode_user/settings.json" >/dev/null \
       && ok "VS Code user settings merged from vscode/user-settings.jsonc." \
       || warn "Couldn't merge VS Code user settings; skip."
+    # Keybindings are symlinked: the default profile's and every profile that has its own.
+    link "$REPO/vscode/keybindings.json" "$vscode_user/keybindings.json"
+    for kb in "$vscode_user"/profiles/*/keybindings.json; do
+      [[ -e "$kb" || -L "$kb" ]] && link "$REPO/vscode/keybindings.json" "$kb"
+    done
   else
     warn "VS Code isn't set up yet; skipping its settings."
   fi

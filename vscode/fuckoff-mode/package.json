@@ -1,0 +1,41 @@
+{
+  "name": "fuckoff-mode",
+  "displayName": "fuckOff mode",
+  "description": "One key strips VS Code down to the text and you, and back. Applies every setting in one write, and keeps go to definition/references/rename working through ripgrep while language servers are stopped.",
+  "version": "0.1.3",
+  "publisher": "ccreasma",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/colincreasman/cc-os-setup.git" },
+  "engines": { "vscode": "^1.90.0" },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "dependencies": { "jsonc-parser": "^3.3.1" },
+  "contributes": {
+    "commands": [
+      { "command": "fuckOff.toggle", "title": "fuckOff mode: Toggle" },
+      { "command": "fuckOff.on", "title": "fuckOff mode: On" },
+      { "command": "fuckOff.off", "title": "fuckOff mode: Off" }
+    ],
+    "configuration": {
+      "title": "fuckOff mode",
+      "properties": {
+        "fuckOff.active": {
+          "type": "boolean",
+          "default": false,
+          "description": "Written by the extension while fuckOff mode is on (other extensions, e.g. rust-analyzer lazy start, read it). Don't set it by hand."
+        },
+        "fuckOff.stopServers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["rust-analyzer"],
+          "description": "Language servers to stop while fuckOff mode is on and restart afterwards (if they were running). Supported: rust-analyzer."
+        },
+        "fuckOff.grepNavigation": {
+          "type": "boolean",
+          "default": true,
+          "description": "While fuckOff mode is on, answer go to definition, references, hover and rename with ripgrep instead of a language server."
+        }
+      }
+    }
+  }
+}
